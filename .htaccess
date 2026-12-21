@@ -1,0 +1,18 @@
+# Fallback Apache protection if VirtualHost DocumentRoot points to project root
+# instead of public/. Deny direct web access to private PHP, views, SQL, logs, and env files.
+Options -Indexes
+
+<FilesMatch "^\.(env|git|htaccess)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|core|controllers|models|services|middleware|views|database|scripts|storage|docs)/ - [F,L]
+</IfModule>
